@@ -1,0 +1,41 @@
+# NOHO Growth Agent
+
+A growth agent that scouts NOHO's competitors the way athletes watch film:
+find the rivals, pull their longest-running Meta ads, follow them to the
+landing page, and turn what's working into a go-to-market playbook for NOHO.
+
+## The agent flow
+
+1. **Competitor discovery** → `competitors.csv`
+2. **Ad intelligence** → `scrape_ads.py` pulls active ads from the Meta Ad Library, ranked by days running *(built)*
+3. **Social hooks** → top organic and creator posts, tagged by hook type *(next)*
+4. **Landing pages** → headline, proof, offer, quiz, pricing, CTA *(next)*
+5. **Mapping + creative** → Claude matches winning angles to NOHO's products, writes ad concepts, runs a compliance check *(next)*
+
+Human checkpoints: medical-claims/compliance review, brand voice, and budget calls.
+
+## Setup (one time)
+
+```bash
+git clone https://github.com/priyaloran/noho-growth-agent.git
+cd noho-growth-agent
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+playwright install chromium
+cp .env.example .env               # then paste your Claude API key into .env
+```
+
+## Run the ad scraper
+
+```bash
+python scrape_ads.py --only "Ro" --show   # test on one brand and watch the browser
+python scrape_ads.py                      # all competitors
+```
+
+Results land in `data/ads.csv`, longest-running ads first.
+
+## Notes
+
+- Ad Library keyword search matches ad text, so some results may be from other advertisers. The analysis step filters these.
+- Meta's terms restrict automated collection. This is a small, polite research run for a take-home; a production version would use a licensed ad-intelligence tool or Meta's permission.
