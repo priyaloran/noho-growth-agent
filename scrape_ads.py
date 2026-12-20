@@ -118,14 +118,16 @@ def extract_ads(page, competitor):
               .filter(el => el.children.length === 0 && el.textContent.includes('Library ID:'));
             const cards = [];
             for (const label of labels) {
+              // Climb to the BIGGEST box that still holds only this one ad.
+              // (Stopping early only grabbed the card's header, which has no
+              // advertiser name or ad copy.)
+              const count = el => (el.innerText.match(/Library ID:/g) || []).length;
               let box = label;
-              while (box && !(box.innerText.includes('Started running on')
-                              && box.innerText.length > 150)) {
+              while (box.parentElement && box.parentElement !== document.body
+                     && count(box.parentElement) <= 1) {
                 box = box.parentElement;
               }
-              if (!box) continue;
-              // stop before a box that has swallowed two ads
-              if ((box.innerText.match(/Library ID:/g) || []).length > 1) continue;
+              if (!box.innerText.includes('Started running on')) continue;
               cards.push({
                 text: box.innerText,
                 links: [...box.querySelectorAll('a')].map(a => a.href),
