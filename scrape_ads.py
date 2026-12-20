@@ -75,17 +75,41 @@ def extract_ads(page, competitor):
     of relying on them we find each ad card by the text every card has:
     "Library ID: 123..." and "Started running on <date>".
     """
-    cards = page.locator("div:has(> div >> text=/Library ID:/)").all()
+    # Runs inside the browser: find every "Library ID:" label, then climb up
+    # the page structure until we reach the box that holds the whole ad
+    # (the smallest box that also has "Started running on" in it).
+    cards = page.evaluate(
+        """() => {
+            const labels = [...document.querySelectorAll('span, div')]
+              .filter(el => el.children.length === 0 && el.textContent.includes('Library ID:'));
+            const cards = [];
+            for (const label of labels) {
+              let box = label;
+              while (box && !(box.innerText.includes('Started running on')
+                              && box.innerText.length > 150)) {
+                box = box.parentElement;
+              }
+              if (!box) continue;
+              // stop before a box that has swallowed two ads
+              if ((box.innerText.match(/Library ID:/g) || []).length > 1) continue;
+              cards.push({
+                text: box.innerText,
+                links: [...box.querySelectorAll('a')].map(a => a.href),
+              });
+            }
+            return cards;
+        }"""
+    )
     ads, seen = [], set()
     for card in cards:
-        text = card.inner_text()
+        text = card["text"]
         lib = LIBRARY_ID_RE.search(text)
         started = STARTED_RE.search(text)
         if not lib or not started or lib.group(1) in seen:
             continue
         seen.add(lib.group(1))
 
-        links = [real_url(a.get_attribute("href") or "") for a in card.locator("a").all()]
+        links = [real_url(l or "") for l in card["links"]]
         landing = next((l for l in links if l.startswith("http") and "facebook.com" not in l), "")
 
         # Ad copy = the longest block of text in the card that isn't metadata.
