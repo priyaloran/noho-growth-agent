@@ -182,12 +182,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="scrape just one competitor by name")
     parser.add_argument("--show", action="store_true", help="show the browser window")
+    parser.add_argument("--debug", action="store_true",
+                        help="print which advertisers show up and save every raw ad")
     parser.add_argument("--login", action="store_true",
                         help="use a saved Facebook login so age-restricted ads are visible")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(exist_ok=True)
-    all_ads = []
+    all_ads, all_raw = [], []
 
     with sync_playwright() as p:
         if args.login:
@@ -209,6 +211,11 @@ def main():
             time.sleep(4)
             scroll_to_load(page)
             raw = extract_ads(page, comp)
+            all_raw.extend(raw)
+            if args.debug:
+                from collections import Counter
+                counts = Counter(a["advertiser"] or "(no name found)" for a in raw)
+                print("  advertisers in results:", counts.most_common(10))
             theirs = [a for a in raw if is_competitors_ad(a, comp)]
             ads = collapse_variants(theirs)
             gated = sum(a["age_gated"] for a in ads)
@@ -223,6 +230,7 @@ def main():
     all_ads.sort(key=lambda a: a["days_running"], reverse=True)
 
     (DATA_DIR / "ads.json").write_text(json.dumps(all_ads, indent=2))
+    (DATA_DIR / "raw_ads.json").write_text(json.dumps(all_raw, indent=2))
     fields = ["competitor", "advertiser", "days_running", "versions", "started", "age_gated",
               "ad_text", "landing_page", "ad_url", "library_id"]
     with open(DATA_DIR / "ads.csv", "w", newline="") as f:
