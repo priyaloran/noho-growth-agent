@@ -35,6 +35,17 @@ python scrape_ads.py                      # all competitors
 
 Results land in `data/ads.csv`, longest-running ads first.
 
+## Adding a brand's page IDs (recommended)
+
+Some brands run ads from more than one Facebook page, and some pages can't be
+found automatically. To add one by hand:
+
+1. Go to facebook.com/ads/library, choose "All ads" and "United States".
+2. Type the brand and pick it from the dropdown under **Advertisers**.
+3. Copy the number after `view_all_page_id=` in the address bar.
+4. Paste it in that brand's `page_ids` column in `competitors.csv`
+   (separate several with `|`).
+
 ## Notes
 
 - Ad Library keyword search matches ad text, so some results may be from other advertisers. The analysis step filters these.

@@ -232,7 +232,11 @@ def main():
 
             # Pass 2: keyword search only finds ads whose TEXT names the brand.
             # Their page's full ad list has every ad they run, so go there.
-            page_ids = sorted({a["page_id"] for a in raw if a["page_id"] and is_competitors_ad(a, comp)})
+            page_ids = {a["page_id"] for a in raw if a["page_id"] and is_competitors_ad(a, comp)}
+            # Page IDs you looked up by hand (competitors.csv) always get scraped too,
+            # for pages whose link uses a name instead of a number.
+            page_ids |= {x.strip() for x in (comp.get("page_ids") or "").split("|") if x.strip()}
+            page_ids = sorted(page_ids)
             if page_ids:
                 print(f"  found their page(s): {', '.join(page_ids)} → loading every ad they run")
                 for pid in page_ids:
