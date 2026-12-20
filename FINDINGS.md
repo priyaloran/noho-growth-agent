@@ -63,3 +63,24 @@ Meta ads today. This is an opportunity, and it ties back to the LegitScript ques
 "www.hims.com"), so Hims page breakdowns are missing. Some ad_text fields
 captured the legal disclaimer instead of the hook; the Claude analysis step
 should read the full card text.
+
+## Dec 20, 2026: Claude analysis (analyze.py, $0.13)
+
+130 of 140 ads tagged (one batch of 10 was lost). Full report is in data/insights.md.
+
+- **Most competitor ads are risky.** 75 of 130 were tagged high compliance risk
+  and only 10 low. The category's top angle (transformation/results) is the
+  one NOHO can't copy.
+- **The volume winners are transformation/results and price/value** (most ads
+  and versions). **The per-ad longevity winner is social proof/reviews**
+  (avg 78 days; the Healthline review ran 221 days). The score rewards volume,
+  so read both.
+- **Labs-first is whitespace.** Only 1 competitor ad (Hims at-home T test, 88
+  days, 6 versions) uses a labs angle. That is NOHO's strongest wedge.
+- **Generic clinician messaging doesn't last** (avg 25 days, none at 60+). Use
+  *named* clinicians as the proof layer, not as the headline.
+- **Zero recovery ads** in the dataset, so recovery angles are hypotheses to
+  test organically first.
+- **Proposed top 5 NOHO angles:** Labs first, not guesswork · Meet your
+  clinician · What members say about the care · Peptides, explained honestly ·
+  Here's exactly how it works (and what it includes).
