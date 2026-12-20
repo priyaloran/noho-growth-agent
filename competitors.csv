@@ -1,14 +1,14 @@
-name,type,search_term
-Meto Health,Direct,Meto Health
-Nava Center,Direct,Nava Center
-PepScribe,Direct,PepScribe
-Pep Club,Direct,Pep Club
-TelePeptide,Direct,TelePeptide
-The Protocole,Direct,The Protocole
-Hims & Hers,Big platform,Hims
-Noom (OpenRx),Big platform,Noom
-Ro,Adjacent GLP-1,Ro
-Henry Meds,Adjacent GLP-1,Henry Meds
-TrimRx,Adjacent GLP-1,TrimRx
-Feel Peptides,Gray market,Feel Peptides
-NOHO,Self (baseline),NOHO Labs
+name,type,search_term,advertiser_match
+Meto Health,Direct,Meto Health,Meto
+Nava Center,Direct,Nava Center,Nava
+PepScribe,Direct,PepScribe,PepScribe
+Pep Club,Direct,Pep Club,Pep Club
+TelePeptide,Direct,TelePeptide,TelePeptide
+The Protocole,Direct,The Protocole,Protocole
+Hims & Hers,Big platform,Hims,Hims|Hers
+Noom (OpenRx),Big platform,Noom,Noom|OpenRx
+Ro,Adjacent GLP-1,Ro,Ro|Ro Health
+Henry Meds,Adjacent GLP-1,Henry Meds,Henry Meds|Henry
+TrimRx,Adjacent GLP-1,TrimRx,TrimRx
+Feel Peptides,Gray market,Feel Peptides,Feel Peptides
+NOHO,Self (baseline),NOHO Labs,NOHO

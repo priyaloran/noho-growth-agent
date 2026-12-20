@@ -34,6 +34,40 @@ LIBRARY_URL = (
 DATA_DIR = Path("data")
 STARTED_RE = re.compile(r"Started running on ([A-Z][a-z]{2} \d{1,2}, \d{4})")
 LIBRARY_ID_RE = re.compile(r"Library ID:\s*(\d+)")
+AGE_GATE = "confirm your age"
+SKIP_PREFIXES = ("Library ID", "Started running", "Platforms", "Active", "See ad", "See summary",
+                 "This ad has multiple versions", "Sponsored", "To see this content")
+
+
+def is_competitors_ad(ad, competitor):
+    """Keyword search also returns ads that just MENTION the brand.
+    Keep only ads whose advertiser page matches the brand."""
+    match = competitor.get("advertiser_match") or competitor["name"]
+    adv = ad["advertiser"].strip().lower()
+    for m in (m.strip().lower() for m in match.split("|") if m.strip()):
+        # short names like "Ro" must match exactly, or "Rose Clinic" would count
+        if (adv == m) if len(m) <= 3 else (m in adv):
+            return True
+    return False
+
+
+def collapse_variants(ads):
+    """Brands run the same ad many times with small tweaks (different images,
+    audiences). Group identical copy into one row and count the versions:
+    lots of versions = the brand is actively testing and scaling that idea."""
+    groups = {}
+    for ad in ads:
+        key = (ad["advertiser"].lower(), ad["ad_text"][:200].lower())
+        if ad["age_gated"]:
+            key = (ad["advertiser"].lower(), ad["library_id"])  # copy is hidden, can't group
+        g = groups.get(key)
+        if g is None:
+            groups[key] = {**ad, "versions": 1}
+        else:
+            g["versions"] += 1
+            if ad["days_running"] > g["days_running"]:
+                groups[key] = {**ad, "versions": g["versions"]}
+    return list(groups.values())
 
 
 def load_competitors(path="competitors.csv", only=None):
@@ -112,16 +146,27 @@ def extract_ads(page, competitor):
         links = [real_url(l or "") for l in card["links"]]
         landing = next((l for l in links if l.startswith("http") and "facebook.com" not in l), "")
 
-        # Ad copy = the longest block of text in the card that isn't metadata.
         lines = [l.strip() for l in text.split("\n") if l.strip()]
+
+        # On every card the advertiser's page name sits right above "Sponsored".
+        advertiser = ""
+        if "Sponsored" in lines:
+            i = lines.index("Sponsored")
+            advertiser = lines[i - 1] if i > 0 else ""
+
+        age_gated = AGE_GATE in text
+
+        # Ad copy = the longest block of text in the card that isn't metadata.
         body = max(
-            (l for l in lines if not l.startswith(("Library ID", "Started running", "Platforms", "Active", "See ad"))),
+            (l for l in lines if not l.startswith(SKIP_PREFIXES) and l != advertiser),
             key=len,
             default="",
         )
 
         ads.append({
             "competitor": competitor["name"],
+            "advertiser": advertiser,
+            "age_gated": age_gated,
             "library_id": lib.group(1),
             "started": started.group(1),
             "days_running": days_running(started.group(1)),
@@ -137,22 +182,38 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="scrape just one competitor by name")
     parser.add_argument("--show", action="store_true", help="show the browser window")
+    parser.add_argument("--login", action="store_true",
+                        help="use a saved Facebook login so age-restricted ads are visible")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(exist_ok=True)
     all_ads = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=not args.show)
-        page = browser.new_page(locale="en-US")
+        if args.login:
+            # A saved browser profile on your laptop (git ignores it) that keeps
+            # you signed in between runs. Sign in once; later runs reuse it.
+            browser = p.chromium.launch_persistent_context(
+                "browser-profile", headless=False, locale="en-US")
+            page = browser.pages[0] if browser.pages else browser.new_page()
+            page.goto("https://www.facebook.com/")
+            input("\nIf you're not signed in, sign in to Facebook in the browser window,"
+                  "\nthen come back here and press Enter... ")
+        else:
+            browser = p.chromium.launch(headless=not args.show)
+            page = browser.new_page(locale="en-US")
 
         for comp in load_competitors(only=args.only):
             print(f"\n→ {comp['name']}: searching '{comp['search_term']}'")
             page.goto(LIBRARY_URL.format(query=quote(comp["search_term"])), wait_until="domcontentloaded")
             time.sleep(4)
             scroll_to_load(page)
-            ads = extract_ads(page, comp)
-            print(f"  found {len(ads)} active ads")
+            raw = extract_ads(page, comp)
+            theirs = [a for a in raw if is_competitors_ad(a, comp)]
+            ads = collapse_variants(theirs)
+            gated = sum(a["age_gated"] for a in ads)
+            print(f"  {len(raw)} ads mention them, {len(theirs)} are theirs, "
+                  f"{len(ads)} unique ads ({gated} hidden behind age check)")
             all_ads.extend(ads)
             time.sleep(3)  # be polite: don't hammer the site
 
@@ -162,7 +223,8 @@ def main():
     all_ads.sort(key=lambda a: a["days_running"], reverse=True)
 
     (DATA_DIR / "ads.json").write_text(json.dumps(all_ads, indent=2))
-    fields = ["competitor", "days_running", "started", "ad_text", "landing_page", "ad_url", "library_id"]
+    fields = ["competitor", "advertiser", "days_running", "versions", "started", "age_gated",
+              "ad_text", "landing_page", "ad_url", "library_id"]
     with open(DATA_DIR / "ads.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
@@ -171,7 +233,8 @@ def main():
     print(f"\nSaved {len(all_ads)} ads to data/ads.csv")
     print("Top 5 longest-running:")
     for a in all_ads[:5]:
-        print(f"  {a['days_running']:>4} days  {a['competitor']}: {a['ad_text'][:70]}")
+        copy = "[hidden: age check]" if a["age_gated"] else a["ad_text"][:60]
+        print(f"  {a['days_running']:>4} days  x{a['versions']:<3} {a['advertiser']}: {copy}")
 
 
 if __name__ == "__main__":
