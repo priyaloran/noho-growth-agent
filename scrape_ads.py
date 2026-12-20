@@ -35,6 +35,12 @@ DATA_DIR = Path("data")
 STARTED_RE = re.compile(r"Started running on ([A-Z][a-z]{2} \d{1,2}, \d{4})")
 LIBRARY_ID_RE = re.compile(r"Library ID:\s*(\d+)")
 AGE_GATE = "confirm your age"
+PAGE_ID_RE = re.compile(r"facebook\.com/(?:profile\.php\?id=(\d+)|(\d{6,}))")
+PAGE_URL = (
+    "https://www.facebook.com/ads/library/"
+    "?active_status=active&ad_type=all&country=US"
+    "&view_all_page_id={page_id}&search_type=page&media_type=all"
+)
 SKIP_PREFIXES = ("Library ID", "Started running", "Platforms", "Active", "See ad", "See summary",
                  "This ad has multiple versions", "Sponsored", "To see this content")
 
@@ -130,7 +136,7 @@ def extract_ads(page, competitor):
               if (!box.innerText.includes('Started running on')) continue;
               cards.push({
                 text: box.innerText,
-                links: [...box.querySelectorAll('a')].map(a => a.href),
+                links: [...box.querySelectorAll('a')].map(a => ({href: a.href, text: a.innerText.trim()})),
               });
             }
             return cards;
@@ -145,7 +151,7 @@ def extract_ads(page, competitor):
             continue
         seen.add(lib.group(1))
 
-        links = [real_url(l or "") for l in card["links"]]
+        links = [real_url(l["href"] or "") for l in card["links"]]
         landing = next((l for l in links if l.startswith("http") and "facebook.com" not in l), "")
 
         lines = [l.strip() for l in text.split("\n") if l.strip()]
@@ -158,6 +164,15 @@ def extract_ads(page, competitor):
 
         age_gated = AGE_GATE in text
 
+        # The advertiser's name links to their Facebook page; its number is the page ID.
+        page_id = ""
+        for l in card["links"]:
+            if advertiser and l["text"] == advertiser:
+                m = PAGE_ID_RE.search(l["href"] or "")
+                if m:
+                    page_id = m.group(1) or m.group(2)
+                    break
+
         # Ad copy = the longest block of text in the card that isn't metadata.
         body = max(
             (l for l in lines if not l.startswith(SKIP_PREFIXES) and l != advertiser),
@@ -168,6 +183,7 @@ def extract_ads(page, competitor):
         ads.append({
             "competitor": competitor["name"],
             "advertiser": advertiser,
+            "page_id": page_id,
             "age_gated": age_gated,
             "library_id": lib.group(1),
             "started": started.group(1),
@@ -213,6 +229,20 @@ def main():
             time.sleep(4)
             scroll_to_load(page)
             raw = extract_ads(page, comp)
+
+            # Pass 2: keyword search only finds ads whose TEXT names the brand.
+            # Their page's full ad list has every ad they run, so go there.
+            page_ids = sorted({a["page_id"] for a in raw if a["page_id"] and is_competitors_ad(a, comp)})
+            if page_ids:
+                print(f"  found their page(s): {', '.join(page_ids)} → loading every ad they run")
+                for pid in page_ids:
+                    time.sleep(3)
+                    page.goto(PAGE_URL.format(page_id=pid), wait_until="domcontentloaded")
+                    time.sleep(4)
+                    scroll_to_load(page, max_scrolls=30)
+                    raw += extract_ads(page, comp)
+                # the same ad can appear in both passes
+                raw = list({a["library_id"]: a for a in raw}.values())
             all_raw.extend(raw)
             if args.debug:
                 from collections import Counter
