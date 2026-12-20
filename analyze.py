@@ -53,7 +53,9 @@ def ask(model, prompt, max_tokens):
                                  messages=[{"role": "user", "content": prompt}])
     spend[model][0] += msg.usage.input_tokens
     spend[model][1] += msg.usage.output_tokens
-    return msg.content[0].text
+    # Newer models may "think" first and return a thinking block before the
+    # answer, so keep only the text blocks.
+    return "".join(b.text for b in msg.content if b.type == "text")
 
 
 def parse_json(text):
@@ -91,7 +93,7 @@ Return ONLY a JSON array, no other text.
 
 {items}"""
         try:
-            rows = parse_json(ask(TAG_MODEL, prompt, 3000))
+            rows = parse_json(ask(TAG_MODEL, prompt, 8000))
         except Exception as e:
             print(f"  batch {i // batch_size + 1}: couldn't read Claude's answer ({e}); skipping")
             continue
@@ -158,7 +160,7 @@ Write a concise markdown report with these sections:
 4. **Top campaign angles for NOHO** - ranked list of 5, one line each.
 5. **Caveats** - limits of this data (proxy metrics, missing brands, etc.).
 Be specific and evidence-based. No fluff. Under 900 words."""
-    return ask(SYNTH_MODEL, prompt, 3000)
+    return ask(SYNTH_MODEL, prompt, 8000)
 
 
 def main():
