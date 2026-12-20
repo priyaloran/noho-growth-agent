@@ -28,7 +28,7 @@ from playwright.sync_api import sync_playwright
 LIBRARY_URL = (
     "https://www.facebook.com/ads/library/"
     "?active_status=active&ad_type=all&country=US"
-    "&q={query}&search_type=keyword_unordered&media_type=all"
+    "&q=%22{query}%22&search_type=keyword_exact_phrase&media_type=all"
 )
 
 DATA_DIR = Path("data")
