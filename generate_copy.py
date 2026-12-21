@@ -91,22 +91,28 @@ Return ONLY a JSON array of {n} objects."""
     return parse_json(analyze.ask(SYNTH_MODEL, prompt, 8000))
 
 
-def review(concept, context):
-    prompt = f"""You are a cautious healthcare advertising compliance reviewer (FDA/FTC rules,
-Meta's prescription-drug ad policy, 2026 FDA warning letters on compounded-drug telehealth ads).
+def review_batch(batch, context):
+    """Review several concepts in one call (cheaper than one call each)."""
+    items = "\n\n".join(f"CONCEPT {i}\n{json.dumps(c, indent=1)}" for i, c in enumerate(batch))
+    prompt = f"""You are a healthcare advertising compliance reviewer (FDA/FTC rules, Meta's
+prescription-drug ad policy, 2026 FDA warning letters on compounded-drug telehealth ads).
 
-CONTEXT:
+CONTEXT AND RULES:
 {context}
 
-AD CONCEPT:
-{json.dumps(concept, indent=1)}
+How to judge (be precise, not paranoid):
+- "pass": no clear rule violation. Softer concerns (e.g. a claim legal should
+  double-check, wording a clinician should confirm) still PASS; put them in "needs_human".
+- "revise": a specific, fixable violation (e.g. a speed claim, an implied outcome,
+  implying FDA approval). Give the corrected concept in "revised".
+- "fail": the core idea itself can't be made compliant.
 
-Judge it. Return ONLY a JSON object:
-- "verdict": "pass", "revise" or "fail"
-- "issues": list of short specific problems (empty if pass)
-- "revised": if verdict is "revise", the full corrected concept with the same keys; else null
-- "needs_human": short note on anything a human (legal/medical/brand) must still confirm, or null"""
-    return parse_json(analyze.ask(SYNTH_MODEL, prompt, 6000))
+{items}
+
+Return ONLY a JSON array, one object per concept:
+[{{"i": 0, "verdict": "pass|revise|fail", "issues": ["..."], "revised": {{...same keys...}} or null,
+  "needs_human": "short note or null"}}]"""
+    return parse_json(analyze.ask(SYNTH_MODEL, prompt, 12000))
 
 
 def score(concepts, insights):
@@ -130,16 +136,19 @@ Return ONLY a JSON array: [{{"i": 0, "hook": n, "proven_pattern": n, "differenti
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--per-angle", type=int, default=3, help="concepts per angle per product line")
+    ap.add_argument("--per-angle", type=int, default=2, help="concepts per angle per product line")
+    ap.add_argument("--reuse", action="store_true",
+                    help="skip writing new concepts; re-review the ones saved last run")
     args = ap.parse_args()
 
     analyze.client = analyze.Anthropic()
     context = Path("noho_context.md").read_text()
     insights = (DATA / "insights.md").read_text()
 
-    # 1. GENERATE
-    concepts = []
-    for angle in ANGLES:
+    # 1. GENERATE (or reuse last run's concepts so you don't pay twice)
+    raw_path = DATA / "concepts_raw.json"
+    concepts = json.loads(raw_path.read_text()) if args.reuse and raw_path.exists() else []
+    for angle in ([] if concepts else ANGLES):
         for line in PRODUCT_LINES:
             print(f"Writing: {angle} / {line}")
             try:
@@ -147,36 +156,60 @@ def main():
                     concepts.append({"angle": angle, "product_line": line, **c})
             except Exception as e:
                 print(f"  skipped ({e.__class__.__name__})")
-    print(f"\n{len(concepts)} concepts written")
+    raw_path.write_text(json.dumps(concepts, indent=1))
+    print(f"\n{len(concepts)} concepts ready (saved to data/concepts_raw.json)")
 
-    # 2-4. RULE CHECK → REVIEW → REVISE (once)
-    kept = []
-    for i, c in enumerate(concepts, 1):
-        status = []
-        hits = rule_check(c)
-        if hits:
-            status.append(f"rule check caught: {', '.join(hits)}")
-        try:
-            r = review(c, context)
-        except Exception:
-            print(f"  [{i}] review failed, dropping")
-            continue
-        if r["verdict"] == "revise" and r.get("revised"):
-            new = {"angle": c["angle"], "product_line": c["product_line"], **r["revised"]}
-            hits2 = rule_check(new)
-            r2 = review(new, context)
-            status.append("revised: " + "; ".join(r.get("issues", []))[:200])
-            c, r = new, r2
-            if hits2:
-                r["verdict"] = "fail"
-        if r["verdict"] != "pass" or rule_check(c):
-            print(f"  [{i}] ✗ {r['verdict']}: {'; '.join(r.get('issues', []))[:90]}")
-            continue
-        c["compliance_notes"] = " | ".join(status) or "passed first time"
-        c["needs_human_review"] = r.get("needs_human") or ""
-        kept.append(c)
-        print(f"  [{i}] ✓ pass{' (after revision)' if any(s.startswith('revised') for s in status) else ''}")
+    # 2-4. RULE CHECK → REVIEW → REVISE (up to 2 rounds), reviewed 5 at a time
+    pending = [{**c, "history": []} for c in concepts]
+    kept, dropped = [], []
+    for round_no in (1, 2, 3):
+        if not pending:
+            break
+        print(f"\nCompliance round {round_no}: reviewing {len(pending)} concepts")
+        next_round = []
+        for b in range(0, len(pending), 5):
+            batch = pending[b:b + 5]
+            clean = [{k: v for k, v in c.items() if k != "history"} for c in batch]
+            try:
+                results = {r.get("i"): r for r in review_batch(clean, context)}
+            except Exception as e:
+                print(f"  review batch failed ({e.__class__.__name__}); dropping {len(batch)}")
+                dropped += [{**c, "verdict": "error", "issues": "review failed"} for c in batch]
+                continue
+            for j, c in enumerate(batch):
+                r = results.get(j, {"verdict": "error", "issues": ["no answer"]})
+                hits = rule_check({k: v for k, v in c.items() if k != "history"})
+                issues = list(r.get("issues") or []) + [f"rule check: {h}" for h in hits]
+                verdict = r.get("verdict")
+                if verdict == "pass" and hits:
+                    verdict = "revise"  # the keyword filter overrides a pass
+                if verdict == "pass":
+                    c["compliance_notes"] = " | ".join(c["history"]) or "passed first time"
+                    c["needs_human_review"] = r.get("needs_human") or ""
+                    kept.append(c)
+                    print(f"  ✓ pass  {c['hook'][:60]}")
+                elif verdict == "revise" and r.get("revised") and round_no < 3:
+                    new = {"angle": c["angle"], "product_line": c["product_line"], **r["revised"],
+                           "history": c["history"] + [f"round {round_no} fixed: " + "; ".join(issues)[:200]]}
+                    next_round.append(new)
+                    print(f"  ↻ revise {c['hook'][:50]} → {'; '.join(issues)[:60]}")
+                else:
+                    dropped.append({**c, "verdict": verdict, "issues": "; ".join(issues)})
+                    print(f"  ✗ {verdict}  {c['hook'][:50]} → {'; '.join(issues)[:60]}")
+        pending = next_round
     print(f"\n{len(kept)}/{len(concepts)} concepts passed compliance")
+
+    # Audit trail: every concept and what happened to it (useful for the Loom)
+    with open(DATA / "compliance_log.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["result", "angle", "product_line", "hook", "verdict_or_history", "issues_or_needs_human"])
+        for c in kept:
+            w.writerow(["kept", c["angle"], c["product_line"], c["hook"], c["compliance_notes"], c["needs_human_review"]])
+        for c in dropped:
+            w.writerow(["dropped", c.get("angle"), c.get("product_line"), c.get("hook"), c.get("verdict"), c.get("issues")])
+    if not kept:
+        print("Nothing passed. See data/compliance_log.csv for why. (Skipping scoring to save money.)")
+        return
 
     # 5. SCORE
     scores = score(kept, insights)
@@ -189,6 +222,8 @@ def main():
             kept[i]["score_why"] = s.get("why", "")
 
     # 6. PICK top 10, max 2 per angle
+    for c in kept:
+        c.pop("history", None)
     ranked = sorted(kept, key=lambda c: -c.get("score", 0))
     top, per = [], {}
     for c in ranked:
@@ -221,7 +256,7 @@ def main():
     (DATA / "ad_concepts.md").write_text("\n".join(md))
 
     cost = sum(i / 1e6 * PRICES[m][0] + o / 1e6 * PRICES[m][1] for m, (i, o) in spend.items())
-    print(f"\nSaved data/ad_concepts.md (top 10) and data/ad_concepts.csv (all {len(kept)})")
+    print(f"\nSaved data/ad_concepts.md (top 10) and data/ad_concepts.csv (all {len(kept)} that passed); compliance_log.csv has every concept")
     print(f"Total cost of this run: ${cost:.3f}")
 
 
