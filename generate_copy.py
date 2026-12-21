@@ -54,8 +54,17 @@ BANNED = [
 ]
 
 
+# Saying a drug is NOT FDA-approved is the honest, required disclosure, so
+# remove negated phrases before checking (otherwise the disclaimer gets flagged).
+NEGATED = re.compile(
+    r"\b(not|never|isn't|aren't|is not|are not|has not been|have not been|haven't been|hasn't been)"
+    r"\s+(been\s+)?(evaluated\s+or\s+)?(fda[- ](approved|cleared)|approved\s+(or\s+evaluated\s+)?by\s+the\s+fda)"
+)
+
+
 def rule_check(concept):
-    text = " ".join(str(v) for v in concept.values()).lower()
+    text = " ".join(str(v) for v in concept.values()).lower().replace("’", "'")
+    text = NEGATED.sub(" ", text)
     return [p for p in BANNED if re.search(p, text)]
 
 
