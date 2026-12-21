@@ -58,7 +58,7 @@ BANNED = [
 # remove negated phrases before checking (otherwise the disclaimer gets flagged).
 NEGATED = re.compile(
     r"\b(not|never|isn't|aren't|is not|are not|has not been|have not been|haven't been|hasn't been)"
-    r"\s+(been\s+)?(evaluated\s+or\s+)?(fda[- ](approved|cleared)|approved\s+(or\s+evaluated\s+)?by\s+the\s+fda)"
+    r"[\s-]+(been\s+)?(evaluated\s+or\s+)?(fda[- ](approved|cleared)|approved\s+(or\s+evaluated\s+)?by\s+the\s+fda)"
 )
 
 
