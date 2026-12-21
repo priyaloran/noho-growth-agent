@@ -87,9 +87,8 @@ should read the full card text.
 
 ## Dec 20, 2026: Ad copy loop (generate_copy.py)
 
-- 18 concepts written → 12 passed compliance on the first full run. The other 6
-  were false positives from the keyword filter on compliant "not FDA-approved"
-  disclaimers (since fixed). Run cost: $2.42 for the first, failed version and
+- 18 concepts written → all 18 passed compliance once the keyword filter stopped
+  flagging compliant "not FDA-approved" disclaimers (two fixes). Run cost: $2.42 for the first, failed version and
   $0.12 for the re-review.
 - **Lesson for the Loom:** the first version of the filter blocked every ad,
   because a naive keyword check can't tell "FDA-approved" from "not FDA-approved."
