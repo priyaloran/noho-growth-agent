@@ -10,7 +10,7 @@ landing page, and turn what's working into a go-to-market playbook for NOHO.
 2. **Ad intelligence** → `scrape_ads.py` pulls active ads from the Meta Ad Library, ranked by days running *(built)*
 3. **Social hooks** → top organic and creator posts, tagged by hook type *(next)*
 4. **Landing pages** → `landing_pages.py` breaks down headline, proof, offer, quiz, pricing, CTA *(built)*
-5. **Mapping + creative** → Claude matches winning angles to NOHO's products, writes ad concepts, runs a compliance check *(next)*
+5. **Mapping + creative** → `analyze.py` scores angles and maps them to NOHO; `generate_copy.py` runs the copy loop (generate → compliance → revise → score) *(built)*
 
 Human checkpoints: medical-claims/compliance review, brand voice, and budget calls.
 
