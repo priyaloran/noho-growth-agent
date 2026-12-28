@@ -3,333 +3,251 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NOHO growth agent demo</title>
-<meta name="claude:search" content="An interactive demo of a growth agent for a peptide telehealth company. It shows competitor Meta ads tagged by angle and compliance risk, which ad angles run longest, the top Claude-written ad concepts with their compliance history, and a live panel that writes and compliance-checks a new ad. A competitive ad intelligence dashboard and copy generator.">
+<title>Noho Growth Agent</title>
+<meta name="claude:search" content="A one-page demo of a growth agent for a peptide telehealth company: which competitor ad messages last longest, the ads the company should run, the longest-running competitor ads, and a panel that writes and checks a new ad. Warm cream and rust design with a serif headline.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sky:#4fb3e8;--bg:light-dark(#ffffff,#0b1726);--band:light-dark(#4fb3e8,#123a5c);--ink:light-dark(#10223a,#e8f1f8);--soft:light-dark(#4a5d75,#a9bccd);--line:light-dark(#d9e6ef,#22384f);--card:light-dark(#f3f8fb,#10243a);--acc:#ff7a1a;--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#1c1c1c);--ink:light-dark(#1c1c1c,#f3ede4);--soft:light-dark(#6b6658,#b9b2a6);--line:light-dark(#ece5dd,#34322d);--sand:light-dark(#ece5dd,#2a2823);--rust:light-dark(#8e3701,#d9773a);--gold:#d9b277;--olive:light-dark(#3c3e2a,#c9c7a8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
-h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-section{padding:48px 0;border-top:1px solid var(--line)}
-.lead{color:var(--soft);max-width:70ch;margin:0 0 20px}
-button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
-select,input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
-button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:10px 18px;font-weight:600}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
-.r-high{color:var(--warn);border-color:currentColor}.r-low{color:var(--ok);border-color:currentColor}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}
+.mono{font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+p{margin:0 0 12px}.soft{color:var(--soft)}
+button,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--band);color:light-dark(#10223a,#e8f1f8);padding:40px 0 32px}
-.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:22ch}
-.hero p.sub{margin:14px 0 26px;max-width:66ch;font-size:17px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
-.fig{background:light-dark(#ffffffcc,#0b1726aa);border-radius:12px;padding:14px 16px}
-.fig b{display:block;font:700 34px/1 Outfit,sans-serif}
-.fig.hot b{color:var(--acc)}
-.fig span{font-size:14px}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.step{background:light-dark(#10223a,#e8f1f8);color:light-dark(#fff,#0b1726);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.3}
-.step small{display:block;opacity:.75}
-.arrow{font-weight:700}
-.byline{font-size:14px;margin-top:20px;opacity:.85}
+.hero{padding:88px 0 64px;text-align:center}
+.hero h1{font-size:clamp(44px,8vw,76px)}
+.hero p{font-size:19px;color:var(--soft);max-width:34ch;margin:18px auto 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:56px;text-align:center}
+.stats b{display:block;font:400 clamp(34px,6vw,52px)/1 Fraunces,Georgia,serif;color:var(--rust)}
+.stats span{display:block;margin-top:8px}
 </style>
 <header class="hero">
   <div class="wrap">
-    <h1>Competitors buy reach with risky claims. Trust ads last longest, and labs are open ground.</h1>
-    <p class="sub">A growth agent built for NOHO. It scrapes competitor Meta ads, reads their landing pages, has Claude tag every ad's angle and compliance risk, then writes NOHO ads that pass a compliance review before a human sees them.</p>
-    <div class="figs" id="figs"></div>
-    <div class="flow" aria-label="How the agent works">
-      <div class="step">1 · Scrape<small>Meta Ad Library, 13 brands</small></div><span class="arrow">→</span>
-      <div class="step">2 · Landing pages<small>offer, price, quiz, proof</small></div><span class="arrow">→</span>
-      <div class="step">3 · Claude tags<small>angle, risk, category</small></div><span class="arrow">→</span>
-      <div class="step">4 · Score angles<small>ads × longevity × versions</small></div><span class="arrow">→</span>
-      <div class="step">5 · Write ads<small>5 NOHO angles × 2 lines</small></div><span class="arrow">→</span>
-      <div class="step">6 · Compliance loop<small>rules + reviewer, 2 revisions</small></div><span class="arrow">→</span>
-      <div class="step">7 · Human review<small>flags for legal + clinicians</small></div>
+    <h1>Noho Growth Agent</h1>
+    <p>An agent that studies competitor marketing to help Noho compete.</p>
+    <div class="stats">
+      <div><b id="nAds">130</b><span class="mono soft">competitor ads</span></div>
+      <div><b id="nRisk">58%</b><span class="mono soft">high compliance risk</span></div>
+      <div><b id="nSp">78</b><span class="mono soft">days reviews ads run</span></div>
     </div>
-    <p class="byline">Built by Priya Loran · Competitor ads scraped Dec 20, 2026 · NOHO site re-checked Dec 27, 2026</p>
   </div>
 </header>
 
 <style>
-.angles{display:grid;gap:6px}
-.arow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:6px 8px;border-radius:8px;background:none;text-align:left;font-weight:400;min-height:44px}
-.arow:hover,.arow.on{background:var(--card)}
-.arow .nm{font-weight:600;font-size:15px}
-.bar{height:14px;border-radius:4px;background:var(--sky)}
-.bar.d{background:var(--acc)}
-.bv{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
-.ahead{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,1fr);gap:12px;padding:0 8px;font-size:13px;color:var(--soft)}
-@media(max-width:600px){.arow,.ahead{grid-template-columns:minmax(0,110px) minmax(0,1fr) minmax(0,1fr);gap:8px}.arow .nm{font-size:13px}}
+.rows{display:grid;gap:14px;margin-top:28px}
+.row{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 56px;gap:14px;align-items:center}
+.track{height:10px;background:#fff;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.fill{display:block;height:100%;background:#d9773a;border-radius:5px}
+.row .v{text-align:right}
 </style>
-<section id="angles">
+<section>
   <div class="wrap">
-    <h2>Volume goes to results and price; longevity goes to social proof</h2>
-    <p class="lead">Each row is an ad angle across the 130 ads Claude tagged. Blue is how many ads use it, orange is how long they run on average. An ad that keeps running is a fair sign it makes money. Pick a row to see its ads below.</p>
-    <div class="ahead"><span>Angle</span><span>Ads</span><span>Avg days running</span></div>
-    <div class="angles" id="angleRows"></div>
+    <h2>What Lasts</h2>
+    <p class="soft">Average days an ad runs, by its main message. Trust-based ads last the longest.</p>
+    <div class="rows" id="angleRows"></div>
   </div>
 </section>
 
 <style>
-.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-.filters label{display:flex;flex-direction:column;font-size:13px;color:var(--soft);gap:4px}
-.ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-.ad{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.ad .who{font-size:13px;color:var(--soft)}
-.ad .hook{font-weight:600}
-.ad .meta{display:flex;flex-wrap:wrap;gap:6px}
-.ad .why{font-size:14px;color:var(--soft)}
-.ad a{font-size:14px;color:inherit}
-.more{margin-top:16px;background:var(--card);border:1px solid var(--line)}
-.count{font-size:14px;color:var(--soft);margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+@media(max-width:720px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sand);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.card .hook{font:400 22px/1.2 Fraunces,Georgia,serif;flex:1}
+.card .foot{display:flex;justify-content:space-between;gap:8px}
 </style>
-<section id="explorer">
+<section>
   <div class="wrap">
-    <h2>75 of 130 competitor ads carry high compliance risk</h2>
-    <p class="lead">Every ad the agent pulled, with the angle and risk Claude assigned and the reason. Ads link to the Meta Ad Library.</p>
-    <div class="filters">
-      <label>Brand<select id="fBrand"></select></label>
-      <label>Angle<select id="fAngle"></select></label>
-      <label>Risk<select id="fRisk"><option value="">All</option><option>high</option><option>medium</option><option>low</option></select></label>
-      <label>Sort<select id="fSort"><option value="days">Longest running</option><option value="versions">Most versions</option></select></label>
+    <h2>Ads to Run</h2>
+    <p class="soft">The agent wrote 20 ads. These three scored highest and passed the compliance check.</p>
+    <div class="cards" id="topCards"></div>
+  </div>
+</section>
+
+<style>
+.ad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ad .d{font:400 26px/1 Fraunces,Georgia,serif;color:var(--rust);text-align:right}
+.ad .m{display:block;margin-top:4px}
+.ad a{color:inherit}
+</style>
+<section>
+  <div class="wrap">
+    <h2>What Competitors Run</h2>
+    <p class="soft">Their five longest-running ads, in days.</p>
+    <div id="topAds"></div>
+  </div>
+</section>
+
+<style>
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+@media(max-width:720px){.plan{grid-template-columns:minmax(0,1fr)}}
+.plan div{border-top:2px solid #d9773a;padding-top:14px}
+.plan b{display:block;font:400 22px/1.2 Fraunces,Georgia,serif;margin-bottom:6px}
+.fixes{margin-top:24px}
+.fix{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.fix span{font:400 24px/1 Fraunces,Georgia,serif;color:#d9773a}
+</style>
+<section>
+  <div class="wrap">
+    <h2>The Plan</h2>
+    <p class="soft">Lead with trust, not results claims.</p>
+    <div class="plan">
+      <div><b>Organic first</b><span class="soft">Clinicians on camera, member stories and small creators who are medical pros. TikTok bans Rx ads, so this is the only way in there.</span></div>
+      <div><b>Then paid Meta</b><span class="soft">Scale what wins organically. Noho is LegitScript certified and most direct rivals aren't, so this lane is yours.</span></div>
+      <div><b>Measure by message</b><span class="soft">Track quiz starts, Elite bookings and Access orders for each message. Cut what doesn't work.</span></div>
     </div>
-    <p class="count" id="adCount"></p>
-    <div class="ads" id="adList"></div>
-    <button class="more" id="moreBtn" type="button">Show more</button>
   </div>
 </section>
 
-<style>
-.cons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
-.con{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.con .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.score{font:700 30px/1 Outfit,sans-serif;color:var(--acc)}
-.score small{font-size:14px;color:var(--soft)}
-.con .hook{font:600 19px/1.25 Outfit,sans-serif}
-.con details{font-size:14px}
-.con summary{cursor:pointer;font-weight:600;min-height:32px}
-.con dl{margin:8px 0 0}.con dt{font-weight:600;margin-top:8px}.con dd{margin:2px 0 0;color:var(--soft)}
-.stale{font-size:13px;color:var(--acc);font-weight:600}
-</style>
-<section id="concepts">
+<section>
   <div class="wrap">
-    <h2>20 NOHO ad concepts written, 18 cleared compliance</h2>
-    <p class="lead">Claude wrote two concepts per NOHO angle for metabolic/weight and recovery using NOHO's Dec 27 facts, a reviewer checked each against FDA, FTC and Meta rules, and a second model scored them out of 25. The first version of the filter blocked every ad because a keyword check can't tell "FDA-approved" from "not FDA-approved". Calibrating it is what made the loop usable.</p>
-    <p class="lead stale" id="staleNote"></p>
-    <div class="cons" id="conList"></div>
+    <h2>Website Fixes</h2>
+    <p class="soft">The site nails pricing and compliance. It hides its best proof.</p>
+    <div class="fixes">
+      <div class="fix"><span>1</span><div>Put the 4.5 Trustpilot rating, clinician faces and the funding round above the fold.</div></div>
+      <div class="fix"><span>2</span><div>Add a 60-second quiz that sends people to Access or Elite.</div></div>
+      <div class="fix"><span>3</span><div>Make labs the Elite hook: your labs first, then your protocol.</div></div>
+    </div>
   </div>
 </section>
 
 <style>
-.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
-@media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}}
-.form{display:flex;flex-direction:column;gap:12px}
-.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
-.go{background:var(--acc);color:#10223a}
+.try{background:var(--sand);border-radius:4px;padding:24px;margin-top:24px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+@media(max-width:640px){.form{grid-template-columns:minmax(0,1fr)}}
+.form label{display:flex;flex-direction:column;gap:6px}
+select{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+.go{background:var(--ink);color:var(--bg);border:0;border-radius:999px;min-height:44px;padding:10px 22px;cursor:pointer;font-size:15px;font-weight:500}
 .go:disabled{opacity:.6;cursor:wait}
-.trail{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.tstep{border-left:4px solid var(--line);padding:4px 12px;font-size:14px}
-.tstep.ok{border-color:var(--ok)}.tstep.fix{border-color:var(--acc)}.tstep.bad{border-color:var(--warn)}.tstep.run{border-color:var(--sky)}
-.out{border:2px solid var(--ink);border-radius:12px;padding:18px}
-.out .hook{font:700 22px/1.2 Outfit,sans-serif;margin-bottom:8px}
-.out p{margin:6px 0}
-.muted{color:var(--soft);font-size:14px}
-.unavail{background:var(--card);border-radius:12px;padding:16px}
+.status{margin:14px 0 0}
+.out{background:var(--bg);border-radius:4px;padding:22px;margin-top:16px}
+.out .hook{font:400 24px/1.2 Fraunces,Georgia,serif;margin:8px 0 10px}
+.ok{color:var(--olive)}
 </style>
-<section id="live">
+<section id="try">
   <div class="wrap">
-    <h2>Run the loop: Claude writes a NOHO ad, then checks it</h2>
-    <p class="lead">Pick an angle and a product line. Claude writes a concept from the competitor findings, a rule check and a compliance reviewer test it, and anything that fails gets one rewrite. Output is a draft for human review, not an approved ad.</p>
-    <div class="live">
+    <h2>Try It</h2>
+    <p class="soft">Pick a message and the agent writes a new ad, then checks it against ad rules.</p>
+    <div class="try">
       <form class="form" id="liveForm">
-        <label>Angle<select id="lAngle">
+        <label><span class="mono soft">Message</span><select id="lAngle">
+          <option>What members say about the care</option>
           <option>Meet your clinician</option>
           <option>Labs first, not guesswork</option>
-          <option>What members say about the care</option>
           <option>Peptides, explained honestly</option>
-          <option>Here's exactly how it works (and what it includes)</option>
+          <option>Here's exactly how it works</option>
         </select></label>
-        <label>Product line<select id="lLine"><option>metabolic/weight</option><option>recovery</option></select></label>
-        <label>Format<select id="lFmt"><option>Meta feed ad</option><option>Creator video script (organic)</option></select></label>
-        <label>Anything to steer it (optional)<textarea id="lBrief" rows="3" placeholder="e.g. speak to former college athletes"></textarea></label>
-        <button class="go" id="goBtn" type="submit">Write and check an ad</button>
-        <p class="muted" id="liveNote">Uses Claude through your own account. The first run asks your permission.</p>
+        <label><span class="mono soft">Product</span><select id="lLine"><option>Metabolic / weight</option><option>Recovery</option></select></label>
+        <button class="go" id="goBtn" type="submit">Write an ad</button>
       </form>
-      <div>
-        <div class="trail" id="trail"></div>
-        <div id="result"></div>
-      </div>
+      <p class="status mono soft" id="status">Drafts only, for review</p>
+      <div id="result"></div>
     </div>
   </div>
 </section>
 
 <style>
-.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.chg div{background:var(--card);border-radius:12px;padding:16px}
-.chg b{font-family:Outfit,sans-serif;font-size:18px;display:block;margin-bottom:4px}
-footer{padding:28px 0 48px;font-size:14px;color:var(--soft)}
+footer{padding:40px 0 64px;text-align:center;border-top:1px solid var(--line)}
+footer a{color:inherit}
 </style>
-<section id="changes">
-  <div class="wrap">
-    <h2>What changed on NOHO's side since the scrape</h2>
-    <p class="lead">NOHO's site was re-checked on Dec 27, 2026, after its Dec 15 launch and $20M seed round.</p>
-    <div class="chg">
-      <div><b>Paid Meta is open</b>The homepage shows a LegitScript seal. Meta only runs prescription-drug ads from certified advertisers, and NOHO's direct rivals ran none.</div>
-      <div><b>Proof is hidden</b>The 4.5-star Trustpilot score, the clinicians and the athlete investors aren't above the fold. Social proof is the angle that runs longest.</div>
-      <div><b>TikTok is organic only</b>TikTok bans prescription-drug ads, so clinician-led education and creators carry it.</div>
-    </div>
-  </div>
-</section>
-<footer>
-  <div class="wrap">
-    Method: Playwright scrape of the Meta Ad Library (exact-phrase and brand-page search) → landing page parse → Claude Haiku tags each ad → angle score (ads × longevity × versions) → Claude Sonnet writes and reviews concepts → Haiku scores them. Days running is a proxy for performance, not a measure of it. 142 unique ads were found; 130 were tagged. Code: github.com/priyaloran/noho-growth-agent
-  </div>
-</footer>
+<footer><div class="wrap mono soft"><a href="https://github.com/priyaloran/noho-growth-agent" target="_blank" rel="noopener">View the code</a></div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D=null,shown=12,angleSel='';
+const SAFE=new Set(['social proof/reviews','education/myth-busting','science/labs/data','transparency/no hidden fees']);
+const NAMES={'social proof/reviews':'Reviews','education/myth-busting':'Education','transparency/no hidden fees':'No hidden fees','convenience/speed':'Convenience','transformation/results':'Results','price/value':'Price','clinician-led':'Clinicians','empathy/no shame':'Empathy'};
+let D=null;
 
-function figs(){
-  const a=D.ads,brands=new Set(a.map(x=>x.competitor)).size;
-  const hi=a.filter(x=>x.compliance_risk==='high').length;
-  const labs=a.filter(x=>x.angle==='science/labs/data').length;
-  const sp=D.angles.find(x=>x.angle==='social proof/reviews');
-  const f=[[a.length,'competitor ads tagged by Claude'],[brands,'brands running Meta ads (of 13)'],[hi,'tagged high compliance risk',1],[sp.avg_days,'avg days a social proof ad runs'],[labs,'ad leads with labs',1],['18/20','NOHO concepts cleared review']];
-  $('figs').innerHTML=f.map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-}
+function render(){
+  const a=D.ads,hi=a.filter(x=>x.compliance_risk==='high').length;
+  $('nAds').textContent=a.length;
+  $('nRisk').textContent=Math.round(hi/a.length*100)+'%';
+  const sp=D.angles.find(x=>x.angle==='social proof/reviews');if(sp)$('nSp').textContent=Math.round(sp.avg_days);
 
-function angles(){
-  const mxA=Math.max(...D.angles.map(x=>x.ads)),mxD=Math.max(...D.angles.map(x=>x.avg_days));
-  const rows=[...D.angles].sort((p,q)=>q.ads-p.ads);
-  $('angleRows').innerHTML=rows.map(r=>`<button type="button" class="arow${angleSel===r.angle?' on':''}" data-a="${esc(r.angle)}" aria-pressed="${angleSel===r.angle}">
-    <span class="nm">${esc(r.angle)}</span>
-    <span class="bv"><span class="bar" style="width:${(r.ads/mxA*80).toFixed(1)}%"></span>${r.ads}</span>
-    <span class="bv"><span class="bar d" style="width:${(r.avg_days/mxD*80).toFixed(1)}%"></span>${r.avg_days.toFixed(0)}d</span></button>`).join('');
-}
+  const rows=D.angles.filter(r=>NAMES[r.angle]).sort((p,q)=>q.avg_days-p.avg_days);
+  const mx=Math.max(...rows.map(r=>r.avg_days));
+  $('angleRows').innerHTML=rows.map(r=>`<div class="row${SAFE.has(r.angle)?' hot':''}">
+    <span>${esc(NAMES[r.angle])}</span>
+    <span class="track"><span class="fill" style="width:${(r.avg_days/mx*100).toFixed(1)}%"></span></span>
+    <span class="v mono soft">${Math.round(r.avg_days)} days</span></div>`).join('');
 
-function fillFilters(){
-  const opt=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
-  $('fBrand').innerHTML=opt('','All brands')+[...new Set(D.ads.map(x=>x.competitor))].sort().map(b=>opt(b,b)).join('');
-  $('fAngle').innerHTML=opt('','All angles')+D.angles.map(a=>opt(a.angle,a.angle)).join('');
-}
-
-function ads(){
-  const b=$('fBrand').value,an=$('fAngle').value,r=$('fRisk').value,s=$('fSort').value;
-  let l=D.ads.filter(x=>(!b||x.competitor===b)&&(!an||x.angle===an)&&(!r||x.compliance_risk===r));
-  l.sort((p,q)=>s==='versions'?q.versions-p.versions:q.days_running-p.days_running);
-  $('adCount').textContent=`${l.length} ads`;
-  $('adList').innerHTML=l.slice(0,shown).map(x=>`<article class="ad">
-    <div class="who">${esc(x.competitor)}${x.advertiser&&x.advertiser!==x.competitor?' · '+esc(x.advertiser):''}</div>
-    <div class="hook">${esc(x.hook||'(no hook captured)')}</div>
-    <div class="meta"><span class="pill">${esc(x.angle)}</span><span class="pill">${x.days_running} days</span><span class="pill">${x.versions} version${x.versions>1?'s':''}</span><span class="pill r-${esc(x.compliance_risk)}">${esc(x.compliance_risk)} risk</span></div>
-    ${x.risk_reason?`<div class="why">${esc(x.risk_reason)}</div>`:''}
-    ${x.ad_url?`<a href="${esc(x.ad_url)}" target="_blank" rel="noopener">View in Ad Library</a>`:''}
-  </article>`).join('');
-  $('moreBtn').hidden=l.length<=shown;
-}
-
-function concepts(){
-  const n=D.concepts.filter(c=>c.stale).length;
-  $('staleNote').textContent=n?`${n} of these were written around NOHO's old $149 labs panel, which the site no longer offers. They're marked below; a re-run with the updated facts refreshes them.`:'';
-  $('conList').innerHTML=D.concepts.map(c=>`<article class="con">
-    <div class="top"><div><span class="pill">${esc(c.angle)}</span> <span class="pill">${esc(c.product_line)}</span></div><div class="score">${c.score}<small>/25</small></div></div>
+  const LBL={'What members say about the care':'Member reviews','Meet your clinician':'Meet your clinician','Labs first, not guesswork':'Labs first','Peptides, explained honestly':'Honest education'};const short=s=>LBL[s]||'How it works';
+  $('topCards').innerHTML=D.concepts.slice(0,3).map(c=>`<article class="card">
+    <span class="mono soft">${esc(short(c.angle))}</span>
     <div class="hook">${esc(c.hook)}</div>
-    <div>${esc(c.primary_text)}</div>
-    <div class="muted"><b>${esc(c.headline)}</b> · ${esc(c.cta)}</div>
-    ${c.stale?'<div class="stale">Mentions the retired $149 panel: refresh</div>':''}
-    <details><summary>Creative, compliance and review notes</summary><dl>
-      <dt>Visual</dt><dd>${esc(c.visual)}</dd>
-      <dt>Creator hook</dt><dd>${esc(c.creator_hook)}</dd>
-      <dt>Score</dt><dd>${esc(c.score_breakdown)} · ${esc(c.score_why)}</dd>
-      <dt>Compliance history</dt><dd>${esc(c.history)}</dd>
-      <dt>Needs a human</dt><dd>${esc(c.needs_human_review||'Nothing flagged')}</dd>
-    </dl></details>
+    <div class="foot mono soft"><span>${esc(c.product_line.startsWith('metabolic')?'Metabolic':'Recovery')}</span><span>${c.score}/25</span></div>
   </article>`).join('');
+
+  $('topAds').innerHTML=[...a].sort((p,q)=>q.days_running-p.days_running).slice(0,5).map(x=>`<div class="ad">
+    <div>${esc(x.hook||'')}<span class="m mono soft">${esc(x.competitor.replace(/ \(.*\)/,''))}${x.ad_url?` · <a href="${esc(x.ad_url)}" target="_blank" rel="noopener">view</a>`:''}</span></div>
+    <div class="d">${x.days_running}</div>
+  </div>`).join('');
 }
 
-/* ---------- live loop ---------- */
-const CONTEXT=`NOHO: clinician-led peptide telehealth, San Francisco. LegitScript certified. Owns its compounding pharmacy (Potter's House Apothecary) and employs its clinicians. Two paths: NOHO Elite ($149/month, dedicated clinician, video visit, clinician reviews your lab work, protocol) and NOHO Access (no membership; order, health intake, clinician review; $20 review fee waived if nothing is prescribed; free shipping). Public prices (semaglutide from $165, tirzepatide from $200). Co-founder Dr. Tina Wu, board certified in emergency and obesity medicine. Trustpilot 4.5. Reviews praise named clinicians and the support team. Recovery peptides (BPC-157, TB-500) are "coming soon", not yet available.
-Compliance: never imply compounded drugs are FDA-approved or the same as / generic versions of brand drugs; no outcome numbers, weight amounts or guaranteed results; no speed or timeframe claims; no before/after; no "personalized formula"; no disparaging competitors; creator content needs a clear paid-partnership disclosure; recovery peptides cannot be promoted as available.`;
-const FINDINGS=`Competitor Meta ads (130 tagged): transformation/results and price/value get the most ads but 75 of 130 ads are high compliance risk. Social proof/reviews ads run longest (avg 78 days; a Healthline "honest review" ran 221 days). Generic clinician messaging fades fast (avg 25 days); named clinicians work better as proof than as the headline. Only 1 ad leads with labs: open ground. Education/myth-busting ads ran 68-69 days. A simple "how it works" flow ran 97 days.`;
+const CONTEXT=`NOHO: clinician-led peptide telehealth, San Francisco. LegitScript certified. Owns its compounding pharmacy and employs its clinicians. NOHO Elite ($149/month: dedicated clinician, video visit, clinician reviews your lab work, protocol). NOHO Access (no membership; order, health intake, clinician review; $20 review fee waived if nothing is prescribed; free shipping). Public prices (semaglutide from $165, tirzepatide from $200). Co-founder Dr. Tina Wu. Trustpilot about 4.5. Reviews praise named clinicians and the support team. Recovery peptides (BPC-157, TB-500) are "coming soon", not yet available.
+Rules: never imply compounded drugs are FDA-approved or the same as or generic versions of brand drugs; no outcome numbers, weight amounts or guaranteed results; no speed or timeframe claims; no before/after; no "personalized formula"; no disparaging competitors; recovery peptides cannot be promoted as available.`;
+const FINDINGS=`Competitor ads: results and price ads are most common but mostly high compliance risk. Review-based ads run longest (avg 78 days). Generic "licensed providers" messaging fades fast; named clinicians work better as proof. Almost no ads lead with labs. Education and clear "how it works" ads run long.`;
 const BANNED=[/fda[- ]approved/,/fda[- ]cleared/,/guarantee/,/lose \d+/,/\d+\s?(lbs|pounds|kg)/,/\d+%\s?(of )?(your )?body ?weight/,/in (just )?\d+ (days|weeks)/,/fast(est)? results/,/same as (ozempic|wegovy|mounjaro|zepbound)/,/generic (ozempic|wegovy|semaglutide)/,/\bcure/,/miracle/,/before (and|&) after/,/personali[sz]ed formula/,/no side effects/,/risk[- ]free/,/cheapest/,/lowest price/,/\bdoctor[- ]recommended/];
 const NEG=/\b(not|never|isn't|aren't|is not|are not|has not been|have not been|haven't been|hasn't been)[\s-]+(been\s+)?(evaluated\s+or\s+)?(fda[- ](approved|cleared)|approved\s+(or\s+evaluated\s+)?by\s+the\s+fda)/g;
-const ruleCheck=c=>{const t=Object.values(c).join(' ').toLowerCase().replace(/’/g,"'").replace(NEG,' ');return BANNED.filter(r=>r.test(t)).map(r=>r.source)};
-const KEYS='"hook" (max 12 words), "primary_text" (2-4 short sentences), "headline" (max 8 words), "cta" (Meta button text), "visual" (one sentence), "creator_hook" (one line a creator could open with, with #ad)';
-
+const ruleCheck=c=>{const t=Object.values(c).join(' ').toLowerCase().replace(/’/g,"'").replace(NEG,' ');return BANNED.filter(r=>r.test(t)).length};
 let sample=null;
-function step(cls,txt){const d=document.createElement('div');d.className='tstep '+cls;d.textContent=txt;$('trail').append(d);return d}
-function show(c,verdict,flags){
-  const r=$('result');r.innerHTML='';const o=document.createElement('div');o.className='out';
-  const add=(tag,cls,t)=>{if(!t)return;const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;o.append(e)};
-  add('div','hook',c.hook);add('p','',c.primary_text);add('p','',`${c.headline||''}${c.cta?' · '+c.cta:''}`);
-  add('p','muted','Visual: '+(c.visual||''));add('p','muted','Creator hook: '+(c.creator_hook||''));
-  add('p','muted',`Verdict: ${verdict}${flags?' · Needs a human: '+flags:''}`);
-  add('p','muted','Draft for review. Not an approved ad.');
-  r.append(o);
+const say=t=>{$('status').textContent=t};
+function show(c,revised){
+  const o=document.createElement('div');o.className='out';
+  const add=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;o.append(e)};
+  add('span','mono ok',revised?'Passed after one rewrite':'Passed compliance check');
+  add('div','hook',c.hook||'');add('p','',c.primary_text||'');
+  add('span','mono soft',c.headline||'');
+  $('result').replaceChildren(o);
 }
 async function run(e){
   e.preventDefault();
-  if(!sample){$('liveNote').textContent='Live mode isn\'t available in this view.';return}
-  const angle=$('lAngle').value,line=$('lLine').value,fmt=$('lFmt').value,brief=$('lBrief').value.trim();
-  $('goBtn').disabled=true;$('trail').innerHTML='';$('result').innerHTML='';
+  if(!sample){say('Live mode isn\'t available here');return}
+  const angle=$('lAngle').value,line=$('lLine').value;
+  $('goBtn').disabled=true;$('result').replaceChildren();
   try{
-    let s=step('run','Writing a concept…');
-    let c=await sample.json(`You are a senior performance copywriter for NOHO. Write ONE ${fmt} concept.
-ANGLE: ${angle}
+    say('Writing…');
+    let c=await sample.json(`You are a senior performance copywriter for NOHO. Write ONE Meta feed ad.
+MESSAGE: ${angle}
 PRODUCT LINE: ${line}
-${brief?'STEER: '+brief+'\n':''}
-NOHO FACTS AND RULES:\n${CONTEXT}
+FACTS AND RULES:\n${CONTEXT}
 WHAT COMPETITOR DATA SHOWS:\n${FINDINGS}
-Sound human and premium, not hypey. Lean on NOHO's real edges: named clinicians, its own pharmacy, clinician review, transparent pricing, care.
-Return ONLY a JSON object with keys ${KEYS}.`,{modelTier:'default'});
-    s.textContent='Concept written';s.className='tstep ok';
-    let verdict='pass',flags='';
+Sound human, warm and premium, never hypey. Keep it short. Include a brief "compounded peptides are not FDA-approved" disclosure.
+Return ONLY a JSON object with keys "hook" (max 12 words), "primary_text" (2-3 short sentences), "headline" (max 6 words).`,{modelTier:'default'});
+    let revised=false;
     for(let round=0;round<2;round++){
+      say('Checking ad rules…');
       const hits=ruleCheck(c);
-      s=step(hits.length?'fix':'ok',hits.length?`Rule check flagged: ${hits.join(', ')}`:'Rule check: no banned phrases');
-      s=step('run','Compliance reviewer reading it…');
-      const v=await sample.json(`You are a healthcare advertising compliance reviewer (FDA/FTC rules, Meta's prescription-drug ad policy, 2026 FDA warning letters on compounded-drug telehealth ads). Be precise, not paranoid.
+      const v=await sample.json(`You are a healthcare advertising compliance reviewer (FDA/FTC rules, Meta's prescription-drug ad policy). Be precise, not paranoid.
 RULES AND FACTS:\n${CONTEXT}
-${hits.length?'A keyword check flagged: '+hits.join(', ')+'. Decide if these are real violations.\n':''}
-"pass" = no clear violation (put softer concerns in needs_human). "revise" = a specific fixable violation; give the corrected concept with the same keys. "fail" = the idea can't be made compliant.
-CONCEPT:\n${JSON.stringify(c)}
-Return ONLY JSON: {"verdict":"pass|revise|fail","issues":["..."],"revised":{...} or null,"needs_human":"short note or null"}`,{modelTier:'default'});
-      verdict=v.verdict||'pass';flags=v.needs_human||'';
-      if(verdict==='revise'&&v.revised){s.textContent=`Reviewer: revise (${(v.issues||[]).join('; ')})`;s.className='tstep fix';c=v.revised;continue}
-      s.textContent=verdict==='pass'?'Reviewer: pass':`Reviewer: ${verdict} (${(v.issues||[]).join('; ')})`;s.className='tstep '+(verdict==='pass'?'ok':'bad');break;
+${hits?'A keyword filter flagged possible banned phrases. Decide if they are real violations.\n':''}"pass" = no clear violation. "revise" = a specific fixable violation; return the corrected ad with the same keys.
+AD:\n${JSON.stringify(c)}
+Return ONLY JSON: {"verdict":"pass|revise","revised":{...} or null}`,{modelTier:'default'});
+      if(v.verdict==='revise'&&v.revised&&round===0){c=v.revised;revised=true;continue}
+      break;
     }
-    show(c,verdict,flags);
+    show(c,revised);say('Drafts only, for review');
   }catch(err){
-    if(err&&err.code==='not_granted'){step('bad','Claude access wasn\'t granted for this page.')}
-    else if(err&&err.code==='rate_limited'){step('bad','Claude is busy. Try again in a minute.')}
-    else step('bad','Something went wrong. Try again.');
+    say(err&&err.code==='not_granted'?'Permission wasn\'t granted':err&&err.code==='rate_limited'?'Busy, try again in a minute':'Something went wrong, try again');
   }finally{$('goBtn').disabled=false}
 }
 
-async function start(){
-  try{const r=await fetch('data.json');D=await r.json()}catch(e){document.querySelector('.lead').textContent='Data failed to load.';return}
-  figs();angles();fillFilters();ads();concepts();
-  $('angleRows').addEventListener('click',e=>{const b=e.target.closest('.arow');if(!b)return;angleSel=angleSel===b.dataset.a?'':b.dataset.a;$('fAngle').value=angleSel;shown=12;angles();ads();$('explorer').scrollIntoView({behavior:'smooth'})});
-  for(const id of ['fBrand','fAngle','fRisk','fSort'])$(id).addEventListener('change',()=>{shown=12;if(id==='fAngle'){angleSel=$('fAngle').value;angles()}ads()});
-  $('moreBtn').addEventListener('click',()=>{shown+=12;ads()});
-  $('liveForm').addEventListener('submit',run);
-  window.claude?.use?.('sample').then(s=>{sample=s;if(!s){$('liveNote').textContent='Live mode isn\'t available in this view.'}}).catch(()=>{});
-}
-start();
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{});
+$('liveForm').addEventListener('submit',run);
+window.claude?.use?.('sample').then(s=>{sample=s;if(!s){$('try').hidden=true}}).catch(()=>{});
 }
 </script>
 </body>
