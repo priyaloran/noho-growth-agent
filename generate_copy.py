@@ -83,8 +83,9 @@ WHAT COMPETITOR DATA SAYS WORKS (and what to avoid):
 
 Rules: no outcome or weight-loss numbers, no speed or timeframe claims, never imply compounded
 peptides are FDA-approved or equivalent to brand drugs, no before/after, no "personalized
-formula", no disparaging competitors. Lean on NOHO's real edge: named clinicians, labs-first
-intake ($149 Peptide Readiness Panel), its own pharmacy, concierge support. Sound human and
+formula", no disparaging competitors. Lean on NOHO's real edge: named clinicians who review
+your labs (Elite), LegitScript certification, its own pharmacy, transparent public pricing,
+concierge support. Recovery peptides are "coming soon": never promote them as available. Sound human and
 premium, not hypey. Vary the hooks: question, stat-free observation, story, myth-bust, etc.
 
 For each concept return:

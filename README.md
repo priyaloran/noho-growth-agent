@@ -8,9 +8,13 @@ landing page, and turn what's working into a go-to-market playbook for NOHO.
 
 1. **Competitor discovery** → `competitors.csv`
 2. **Ad intelligence** → `scrape_ads.py` pulls active ads from the Meta Ad Library, ranked by days running *(built)*
-3. **Social hooks** → top organic and creator posts, tagged by hook type *(next)*
+3. **Social hooks** → creator and organic scan, desk research in `deliverables/noho_creator_scan.md` *(scanner is next)*
 4. **Landing pages** → `landing_pages.py` breaks down headline, proof, offer, quiz, pricing, CTA *(built)*
 5. **Mapping + creative** → `analyze.py` scores angles and maps them to NOHO; `generate_copy.py` runs the copy loop (generate → compliance → revise → score) *(built)*
+
+6. **Demo** → `demo/index.html`, a clickable view of the results with a live write-and-check loop. Refresh its data with `python build_demo_data.py`.
+
+Other deliverables: `deliverables/noho_landing_teardown.md` (NOHO's own homepage vs. the winning patterns).
 
 Human checkpoints: medical-claims/compliance review, brand voice, and budget calls.
 

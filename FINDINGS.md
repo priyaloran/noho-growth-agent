@@ -100,3 +100,24 @@ should read the full card text.
   "protocol built around your biology" isn't read as a personalized-formulation
   claim; whether Access members also get a named clinician; whether the $149
   panel price can be advertised.
+
+## Dec 27, 2026: NOHO site re-check, teardown and creator scan
+
+- **NOHO's site changed after our scrape.** It now shows a LegitScript seal, public
+  prices (semaglutide from $165, tirzepatide from $200, Elite $149/mo), a "no
+  membership needed" Access path, and no labs panel or quiz. NOHO also announced a
+  $20M seed (8VC, Diffusion) on Dec 15. The playbook's "is NOHO LegitScript-certified?"
+  question is answered: yes, so paid Meta is open.
+- **Teardown** (deliverables/noho_landing_teardown.md): strong on price transparency and
+  compliance; proof is hidden (Trustpilot 4.5/30 reviews not shown, one named clinician,
+  no press or investors). Top fixes: proof above the fold, a 60-second routing quiz,
+  labs as the Elite hook.
+- **Creator scan** (deliverables/noho_creator_scan.md, desk research): peptide content
+  is huge (230M TikTok views, 130K IG posts by May 2026) but dominated by gray-market
+  affiliates. TikTok bans Rx ads and blocks BPC-157 searches. NOHO's lane: clinician-led
+  education, micro HCP creators, athlete investors, care-focused member stories, no
+  discount-code affiliates.
+- **Demo page** (demo/index.html + demo/data.json): clickable version of the
+  agent's results with a live "write and check an ad" loop. 12 of the 18 concepts
+  mention the retired $149 panel, so re-run generate_copy.py with the updated
+  noho_context.md to refresh them.
