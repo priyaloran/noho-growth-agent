@@ -96,7 +96,8 @@ button,select{font:inherit;font-size:16px;color:inherit}
 .plan b{display:block;font:400 22px/1.2 Fraunces,Georgia,serif;margin-bottom:6px}
 .fixes{margin-top:24px}
 .fix{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.fix span{font:400 24px/1 Fraunces,Georgia,serif;color:#d9773a}
+.fix>span{font:400 24px/1 Fraunces,Georgia,serif;color:#d9773a}
+.why{display:block;font-size:15px;margin-top:4px}
 </style>
 <section>
   <div class="wrap">
@@ -115,9 +116,9 @@ button,select{font:inherit;font-size:16px;color:inherit}
     <h2>Website Fixes</h2>
     <p class="soft">The site nails pricing and compliance. It hides its best proof.</p>
     <div class="fixes">
-      <div class="fix"><span>1</span><div>Put the 4.5 Trustpilot rating, clinician faces and the funding round above the fold.</div></div>
-      <div class="fix"><span>2</span><div>Add a 60-second quiz that sends people to Access or Elite.</div></div>
-      <div class="fix"><span>3</span><div>Make labs the Elite hook: your labs first, then your protocol.</div></div>
+      <div class="fix"><span>1</span><div>Put the 4.5 Trustpilot rating, clinician faces and the funding round above the fold.<br><span class="why soft">Review-based ads last longer than any other message, so trust is what sells here. Right now the rating isn't shown and only one clinician is named.</span></div></div>
+      <div class="fix"><span>2</span><div>Add a 60-second quiz that sends people to Access or Elite.<br><span class="why soft">Competitors' longest-running ads point to a short quiz. It helps people pick the right plan, captures an email before checkout and gives every ad a better landing page.</span></div></div>
+      <div class="fix"><span>3</span><div>Make labs the Elite hook: your labs first, then your protocol.<br><span class="why soft">Only 1 of 130 competitor ads leads with labs, so nobody owns it yet. It's also the clearest reason Elite is worth $149 a month.</span></div></div>
     </div>
   </div>
 </section>
@@ -247,7 +248,7 @@ Return ONLY JSON: {"verdict":"pass|revise","revised":{...} or null}`,{modelTier:
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{});
 $('liveForm').addEventListener('submit',run);
-window.claude?.use?.('sample').then(s=>{sample=s;if(!s){$('try').hidden=true}}).catch(()=>{});
+if(window.claude&&window.claude.use){window.claude.use('sample').then(s=>{sample=s;if(!s){$('try').hidden=true}}).catch(()=>{$('try').hidden=true})}else{$('try').hidden=true}
 }
 </script>
 </body>
