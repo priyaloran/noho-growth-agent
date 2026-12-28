@@ -124,8 +124,8 @@ button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:10px 18
 </style>
 <section id="concepts">
   <div class="wrap">
-    <h2>18 NOHO ad concepts written, all 18 cleared compliance</h2>
-    <p class="lead">Claude wrote two concepts per NOHO angle for metabolic/weight and recovery, a reviewer checked each against FDA, FTC and Meta rules, and a second model scored them out of 25. The first version of the filter blocked every ad because a keyword check can't tell "FDA-approved" from "not FDA-approved". Calibrating it is what made the loop usable.</p>
+    <h2>20 NOHO ad concepts written, 18 cleared compliance</h2>
+    <p class="lead">Claude wrote two concepts per NOHO angle for metabolic/weight and recovery using NOHO's Dec 27 facts, a reviewer checked each against FDA, FTC and Meta rules, and a second model scored them out of 25. The first version of the filter blocked every ad because a keyword check can't tell "FDA-approved" from "not FDA-approved". Calibrating it is what made the loop usable.</p>
     <p class="lead stale" id="staleNote"></p>
     <div class="cons" id="conList"></div>
   </div>
@@ -208,7 +208,7 @@ function figs(){
   const hi=a.filter(x=>x.compliance_risk==='high').length;
   const labs=a.filter(x=>x.angle==='science/labs/data').length;
   const sp=D.angles.find(x=>x.angle==='social proof/reviews');
-  const f=[[a.length,'competitor ads tagged by Claude'],[brands,'brands running Meta ads (of 13)'],[hi,'tagged high compliance risk',1],[sp.avg_days,'avg days a social proof ad runs'],[labs,'ad leads with labs',1],[D.concepts.length+'/'+D.concepts.length,'NOHO concepts cleared review']];
+  const f=[[a.length,'competitor ads tagged by Claude'],[brands,'brands running Meta ads (of 13)'],[hi,'tagged high compliance risk',1],[sp.avg_days,'avg days a social proof ad runs'],[labs,'ad leads with labs',1],['18/20','NOHO concepts cleared review']];
   $('figs').innerHTML=f.map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 }
 

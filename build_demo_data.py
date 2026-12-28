@@ -21,14 +21,14 @@ for a in angles:
         a[k] = float(a[k])
 
 log = {r["hook"]: r for r in csv.DictReader(open(D / "compliance_log.csv"))}
-stale = re.compile(r"panel|\$149", re.I)  # NOHO retired the $149 labs panel in Dec 2026
+stale = re.compile(r"readiness panel|\$149 (peptide )?panel|labs panel", re.I)  # NOHO retired its $149 labs panel in Dec 2026
 concepts = []
 for r in csv.DictReader(open(D / "ad_concepts.csv")):
     c = {k: r[k] for k in ["score", "angle", "product_line", "hook", "primary_text", "headline", "cta", "visual",
                            "creator_hook", "score_breakdown", "score_why", "compliance_notes", "needs_human_review"]}
     c["score"] = int(c["score"])
     c["history"] = log[r["hook"]]["verdict_or_history"] if r["hook"] in log else c["compliance_notes"]
-    c["stale"] = bool(stale.search(" ".join(str(v) for v in c.values())))
+    c["stale"] = bool(stale.search(" ".join(c[k] for k in ["hook", "primary_text", "headline", "visual", "creator_hook"])))
     concepts.append(c)
 concepts.sort(key=lambda c: -c["score"])
 
